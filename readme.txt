@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=conta
 Tags: cron, wp cron, manager, cron manager
 Requires at least: 3.6
 Tested up to: 4.3
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,7 +28,7 @@ PRO version includes
 
 [Buy now](http://underdev.it/downloads/advanced-cron-manager-pro/ "Advanced Cron Manager PRO")
 
-Black Friday -20% coupon for PRO: BLACK !
+Black Friday -20% coupon for PRO: BLACK
 
 **Informations about WP Cron**
 
