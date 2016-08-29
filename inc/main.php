@@ -161,8 +161,7 @@ class ACMmain {
 			echo '<div id="acm-pro" class="postbox ">
 					<h3>'.__('Logs', 'acm').'</h3>
 					<div class="inside placeholder-div">';
-						echo '<h3><a href="http://underdev.it/downloads/advanced-cron-manager-pro/" target="_blank">' . __( 'Log cron executions with Advanced Cron Manager PRO', 'acm' ) . '</a></h3>';
-						echo '<p>' . __( 'Black Friday promo -20%! Use coupon: BLACK', 'acm' ) . '</p>';
+						echo '<h3><a href="https://www.wpart.co/downloads/advanced-cron-manager-pro/" target="_blank">' . __( 'Log cron executions with Advanced Cron Manager PRO', 'acm' ) . '</a></h3>';
 			echo	'</div>
 				</div>';
 
