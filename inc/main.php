@@ -276,10 +276,10 @@ class ACMmain {
 	public function display_popslide_widget() {
 
 		echo '<p>';
-			_e('Did you ever searched for beautiful minimalistic and non aggressive popup?', 'acm');
+			_e('Did you ever needed email system?', 'acm');
 		echo '</p>';
 
-		echo '<a href=/wp-admin/plugin-install.php?tab=plugin-information&amp;plugin=popslide&amp;TB_iframe=true&amp;width=800&amp;height=600" class="thickbox button-primary" aria-label="'.__('Install Popslide', 'acm').'" data-title="Popslide">'.__('Try Popslide!', 'acm').'</a>';
+		echo '<a href=/wp-admin/plugin-install.php?tab=plugin-information&amp;plugin=notification&amp;TB_iframe=true&amp;width=800&amp;height=600" class="thickbox button-primary" aria-label="'.__('Install Notification', 'acm').'" data-title="Popslide">'.__('Try Notification!', 'acm').'</a>';
 
 	}
 
