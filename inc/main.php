@@ -80,6 +80,16 @@ class ACMmain {
 	    wp_enqueue_script( 'acm_ajax_scripts', ACM_URL.'assets/js/ajax.js', array('jquery'), 1, true );
 	    wp_enqueue_style( 'acm_style', ACM_URL.'assets/css/style.css' );
 
+	    $task_ex_error = __( 'Task has been executed with errors', 'acm' );
+
+	    if ( ! class_exists( 'ACMPRO' ) ) {
+	    	$task_ex_error .= '. ' . sprintf( __( 'Log them with %s', 'acm' ), '<a href="https://www.wpart.co/downloads/advanced-cron-manager-pro/" target="_blank">' . __( 'Advanced Cron Manager PRO', 'acm' ) . '</a>' );
+	    }
+
+	    wp_localize_script( 'acm_ajax_scripts', 'acm_i18n', array(
+	    	'task_ex_error' => $task_ex_error,
+    	) );
+
 	}
 
 	public function add_menu_page() {
@@ -162,6 +172,7 @@ class ACMmain {
 					<h3>'.__('Logs', 'acm').'</h3>
 					<div class="inside placeholder-div">';
 						echo '<h3><a href="https://www.wpart.co/downloads/advanced-cron-manager-pro/" target="_blank">' . __( 'Log cron executions with Advanced Cron Manager PRO', 'acm' ) . '</a></h3>';
+						echo '<p>' . __( 'Now also with fatal errors catcher', 'acm' ) . '</p>';
 			echo	'</div>
 				</div>';
 

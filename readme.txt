@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=conta
 Tags: cron, wp cron, manager, cron manager
 Requires at least: 3.6
 Tested up to: 4.7
-Stable tag: 1.4.4
+Stable tag: 1.5
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,8 @@ Plugin use AJAX request so you'll need enabled Javascript in order to use it.
 
 PRO version includes
 
-* Cron Logger - log cron executions easly
+* Cron Logger - log cron's execution times easly
+* Error catcher - catch cron task's fatal errors and get them displayed in the log
 
 [Buy now](https://www.wpart.co/downloads/advanced-cron-manager-pro/ "Advanced Cron Manager PRO")
 
@@ -61,6 +62,9 @@ It's used for action. For example if your hook is hook_name you'll need to add i
 1. Plugin control panel
 
 == Changelog ==
+
+= 1.5 =
+* [Fixed] Manual execution of task which is giving an errors
 
 = 1.4.4 =
 * [Added] French translation thanks to Laurent Naudier
