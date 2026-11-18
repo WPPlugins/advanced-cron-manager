@@ -16,6 +16,7 @@
 
 	.events {
 		overflow: hidden;
+	    width: 100%;
 
 		.single-event {
 			display: flex;
@@ -46,8 +47,27 @@
 			    .columns {
 			    	border-bottom: none;
 			    	box-shadow: none;
-			    }
 
+					.column {
+
+						&.is-sortable {
+							cursor: pointer;
+						}
+
+						&.asc::after {
+							@include up-pointing-triangle;
+						}
+
+						&.desc::after {
+							@include down-pointing-triangle;
+						}
+
+						// select only sortable columns which are not sorted
+						&:not(.asc):not(.desc):not(.arguments):not(.cb):hover::after {
+							@include up-pointing-triangle;
+						}
+					}
+				}
 			}
 
 			&.unfolded {
@@ -113,7 +133,7 @@
 						width: 18px;
 
 						input {
-							margin-right: 0;
+							margin-inline-end: 0;
 						}
 
 						.dashicons {
@@ -166,20 +186,19 @@
 						}
 
 						span {
-							margin: 0 4px 4px 0;
+							margin: 0 0 4px;
+							margin-inline-end: 4px;
 							padding: 3px 5px;
 							background: #f5f5f5;
 							border-radius: 3px;
 							border: 1px solid #dbdbdb;
-							white-space: pre;
-							display: inline-block;
 						}
 
 					}
 
 					&.next-execution {
 						width: 15%;
-						text-align: right;
+						text-align: end;
 
 						@include media( '<=xlarge' ) {
 							width: 25%;
@@ -217,7 +236,7 @@
 
 						@include media( '<=xlarge' ) {
 							width: 50%;
-							float: left;
+							float: inline-start;
 						}
 
 						&:last-child {
@@ -244,12 +263,12 @@
 
 							a {
 								position: relative;
-							    left: 1px;
-								padding-left: 53px;
+							    inset-inline-start: 1px;
+								padding-inline-start: 53px;
 								background-color: #fbfbfb;
 
 								@include media( '<=xlarge' ) {
-									padding-left: 20px;
+									padding-inline-start: 20px;
 									background-color: transparent;
 								}
 
@@ -268,12 +287,13 @@
 
 						a {
 							display: block;
-							padding: 10px 20px 10px 54px;
+							padding: 10px 20px;
+							padding-inline-start: 54px;
 							text-decoration: none;
 							color: #444;
 
 							@include media( '<=xlarge' ) {
-								padding-left: 20px;
+								padding-inline-start: 20px;
 							}
 
 							&:focus {
@@ -288,7 +308,7 @@
 
 				.content {
 					padding: 20px;
-					border-left: 1px solid #d8d8d8;
+					border-inline-start: 1px solid #d8d8d8;
 					display: none;
 					background-color: #fbfbfb;
 					flex-grow: 1;
@@ -309,7 +329,7 @@
 
 						ul {
 						    list-style: disc;
-					        padding-left: 20px;
+					        padding-inline-start: 20px;
 						}
 
 					}
@@ -317,7 +337,8 @@
 					&.arguments {
 
 						span {
-							margin: 0 4px 4px 0;
+							margin: 0 0 4px;
+							margin-inline-end: 4px;
 							padding: 3px 5px;
 							background: #f5f5f5;
 							border-radius: 3px;
@@ -349,7 +370,7 @@
 
 	.page-title-action {
 		top: 15px;
-		margin-left: 0;
+		margin-inline-start: 0;
 		clear: both;
 	}
 

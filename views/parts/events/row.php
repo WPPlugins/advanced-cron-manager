@@ -2,15 +2,19 @@
 /**
  * Single row of event
  * Needs `event` var set which is instance of underDEV\AdvancedCronManager\Cron\Object\Event
+ *
+ * @package advanced-cron-manager
  */
 
 $event                 = $this->get_var( 'event' );
 $schedules             = $this->get_var( 'schedules' );
 $single_event_schedule = $schedules->get_single_event_schedule();
 
-$time_offset = get_option( 'gmt_offset' ) * 3600;
+$time_offset = (float) get_option( 'gmt_offset' ) * 3600;
 $date_format = get_option( 'date_format' );
 $time_format = get_option( 'time_format' );
+
+$event_arguments = \underDEV\AdvancedCronManager\AdminScreen::prepare_event_arguments( $event );
 
 $css_class = '';
 
@@ -29,7 +33,7 @@ if ( $event->paused ) {
 		<div class="column event">
 			<a href="#" class="event-name">
 				<?php echo esc_html( $event->hook ); ?>
-				<?php if ( $event->paused ): ?>
+				<?php if ( $event->paused ) : ?>
 					<span class="dashicons dashicons-controls-pause"></span>
 				<?php endif ?>
 			</a>
@@ -38,37 +42,61 @@ if ( $event->paused ) {
 					<a href="#"><?php esc_html_e( 'Details', 'advanced-cron-manager' ); ?></a> |
 				</span>
 				<span class="run">
-					<a href="#" data-nonce="<?php echo $event->nonce( 'run' ); ?>" data-event="<?php echo esc_attr( $event->hash ); ?>" class="run-event"><?php esc_html_e( 'Execute now', 'advanced-cron-manager' ); ?></a> |
+					<a href="#" data-nonce="<?php echo esc_attr( $event->nonce( 'run' ) ); ?>" data-event="<?php echo esc_attr( $event->hash ); ?>" class="run-event"><?php esc_html_e( 'Execute now', 'advanced-cron-manager' ); ?></a> |
 				</span>
-				<span class="pause">
-					<?php if ( $event->paused ): ?>
-						<a href="#" data-nonce="<?php echo $event->nonce( 'unpause' ); ?>" data-event="<?php echo esc_attr( $event->hash ); ?>" class="unpause-event"><?php esc_html_e( 'Unpause', 'advanced-cron-manager' ); ?></a> |
-					<?php else: ?>
-						<a href="#" data-nonce="<?php echo $event->nonce( 'pause' ); ?>" data-event="<?php echo esc_attr( $event->hash ); ?>" class="pause-event"><?php esc_html_e( 'Pause', 'advanced-cron-manager' ); ?></a> |
-					<?php endif ?>
-				</span>
+				<?php if ( ! $event->protected ) : ?>
+					<span class="pause">
+						<?php if ( $event->paused ) : ?>
+							<a href="#" data-nonce="<?php echo esc_attr( $event->nonce( 'unpause' ) ); ?>" data-event="<?php echo esc_attr( $event->hash ); ?>" class="unpause-event"><?php esc_html_e( 'Unpause', 'advanced-cron-manager' ); ?></a> |
+						<?php else : ?>
+							<a href="#" data-nonce="<?php echo esc_attr( $event->nonce( 'pause' ) ); ?>" data-event="<?php echo esc_attr( $event->hash ); ?>" class="pause-event"><?php esc_html_e( 'Pause', 'advanced-cron-manager' ); ?></a> |
+						<?php endif ?>
+					</span>
+				<?php endif ?>
+				<?php do_action( 'advanced-cron-manager/screen/event/row/actions', $event, $this ); ?>
 				<span class="trash">
-					<?php if ( $event->protected ): ?>
+					<?php if ( $event->protected ) : ?>
 						<?php esc_html_e( 'Protected', 'advanced-cron-manager' ); ?>
-					<?php else: ?>
-						<a href="#" data-nonce="<?php echo $event->nonce( 'remove' ); ?>" data-event="<?php echo esc_attr( $event->hash ); ?>" class="remove-event"><?php esc_html_e( 'Remove', 'advanced-cron-manager' ); ?></a>
+					<?php else : ?>
+						<a href="#" data-nonce="<?php echo esc_attr( $event->nonce( 'remove' ) ); ?>" data-event="<?php echo esc_attr( $event->hash ); ?>" class="remove-event"><?php esc_html_e( 'Remove', 'advanced-cron-manager' ); ?></a>
 					<?php endif ?>
 				</span>
 			</div>
 		</div>
-		<div class="column schedule"><?php echo esc_html( $schedules->get_schedule( $event->schedule )->label ); ?></div>
+		<div class="column schedule" data-interval="<?php echo esc_attr( $event->interval ); ?>"><?php echo esc_html( $schedules->get_schedule( $event->schedule )->label ); ?></div>
 		<div class="column arguments">
-			<?php foreach ( $event->args as $arg ): ?>
-				<span><?php echo esc_html( is_array( $arg ) ? __( 'Array', 'advanced-cron-manager' ) : $arg ); ?></span>
-			<?php endforeach ?>
+			<?php if ( $event_arguments['args_length'] > 10 || $event_arguments['show_args_preview'] ) : ?>
+				<a href="#" class="argument-preview" data-args="
+					<?php
+						echo esc_attr( wp_json_encode( $event_arguments['parsed_args'] ) );
+					?>
+					"
+				>
+					Preview
+				</a>
+			<?php else : ?>
+				<?php foreach ( $event->args as $arg ) : ?>
+						<span>
+							<?php if ( is_bool( $arg ) ) : ?>
+								<?php echo esc_html( wp_json_encode( $arg ) ); ?>
+							<?php else : ?>
+								<?php echo esc_html( is_scalar( $arg ) ? $arg : '' ); ?>
+							<?php endif ?>
+						</span>
+				<?php endforeach ?>
+			<?php endif ?>
 		</div>
-		<div class="column next-execution">
-			<?php if ( $event->next_call <= time() ): ?>
+		<div class="column next-execution" data-time="<?php echo esc_attr( $event->next_call ); ?>">
+			<?php if ( $event->next_call <= time() ) : ?>
 				<?php esc_html_e( 'In queue', 'advanced-cron-manager' ); ?>
-			<?php else: ?>
-				<?php echo esc_html( sprintf( __( 'In %s', 'advanced-cron-manager' ), human_time_diff( time(), $event->next_call ) ) ); ?><br>
+			<?php else : ?>
+				<?php
+				// Translators: human friendly diff time.
+				echo esc_html( sprintf( __( 'In %s', 'advanced-cron-manager' ), human_time_diff( time(), $event->next_call ) ) );
+				?>
+				<br>
 				<span title="<?php echo esc_attr( 'UTC: ' . date_i18n( $date_format . ' ' . $time_format, $event->next_call ) ); ?>">
-					<?php echo date_i18n( $date_format . ' ' . $time_format, $event->next_call + $time_offset ); ?>
+					<?php echo esc_html( date_i18n( $date_format . ' ' . $time_format, $event->next_call + $time_offset ) ); ?>
 				</span>
 			<?php endif ?>
 		</div>
@@ -76,16 +104,16 @@ if ( $event->paused ) {
 	<div class="details">
 		<ul class="tabs">
 			<?php $active = 'active'; ?>
-			<?php foreach ( $this->get_var( 'details_tabs' ) as $tab_slug => $tab_name ): ?>
-				<li class="<?php echo $active; ?> <?php echo esc_attr( $tab_slug ); ?>">
+			<?php foreach ( $this->get_var( 'details_tabs' ) as $tab_slug => $tab_name ) : ?>
+				<li class="<?php echo esc_attr( $active ); ?> <?php echo esc_attr( $tab_slug ); ?>">
 					<a href="#" data-section="<?php echo esc_attr( $tab_slug ); ?>"><?php echo esc_html( $tab_name ); ?></a>
 				</li>
 				<?php $active = ''; ?>
 			<?php endforeach ?>
 		</ul>
 		<?php $active = 'active'; ?>
-		<?php foreach ( $this->get_var( 'details_tabs' ) as $tab_slug => $tab_name ): ?>
-			<div class="content <?php echo esc_attr( $tab_slug ); ?> <?php echo $active; ?>">
+		<?php foreach ( $this->get_var( 'details_tabs' ) as $tab_slug => $tab_name ) : ?>
+			<div class="content <?php echo esc_attr( $tab_slug ); ?> <?php echo esc_attr( $active ); ?>">
 				<?php do_action( 'advanced-cron-manager/screen/event/details/tab/' . $tab_slug, $this ); ?>
 			</div>
 			<?php $active = ''; ?>

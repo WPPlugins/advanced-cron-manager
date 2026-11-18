@@ -2,64 +2,80 @@
 /**
  * FormProvider class
  * Provides forms for all plugin actions
+ *
+ * @package advanced-cron-manager
  */
 
 namespace underDEV\AdvancedCronManager;
+
 use underDEV\Utils;
 use underDEV\AdvancedCronManager\Cron;
 
+/**
+ * FormProvider class
+ */
 class FormProvider {
 
 	/**
 	 * View class
+	 *
 	 * @var instance of underDEV\AdvancedCronManager\Utils\View
 	 */
 	public $view;
 
 	/**
 	 * Ajax class
+	 *
 	 * @var instance of underDEV\AdvancedCronManager\Utils\Ajax
 	 */
 	public $ajax;
 
 	/**
 	 * SchedulesLibrary class
+	 *
 	 * @var instance of underDEV\AdvancedCronManager\Cron\SchedulesLibrary
 	 */
 	public $schedules_library;
 
 	/**
 	 * Schedules class
+	 *
 	 * @var instance of underDEV\AdvancedCronManager\Cron\Schedules
 	 */
 	public $schedules;
 
 	/**
-	 * Contructor
-	 * @param View             $view              View class
-	 * @param Ajax             $ajax              Ajax class
-	 * @param SchedulesLibrary $schedules_library SchedulesLibrary class
-	 * @param Schedules        $schedules         Schedules class
+	 * Constructor
+	 *
+	 * @param Utils\View            $view              View class.
+	 * @param Utils\Ajax            $ajax              Ajax class.
+	 * @param Cron\SchedulesLibrary $schedules_library SchedulesLibrary class.
+	 * @param Cron\Schedules        $schedules         Schedules class.
 	 */
 	public function __construct( Utils\View $view, Utils\Ajax $ajax, Cron\SchedulesLibrary $schedules_library, Cron\Schedules $schedules ) {
-
 		$this->view              = $view;
 		$this->ajax              = $ajax;
 		$this->schedules_library = $schedules_library;
 		$this->schedules         = $schedules;
-
 	}
 
 	/**
 	 * Gets specified form
-	 * @param  string $form_name  form slug which will be passed to View
-	 * @param  string $form_title heading for form
-	 * @param  string $cta        send button label
+	 *
+	 * @param  string $form_name  form slug which will be passed to View.
+	 * @param  string $form_title heading for form.
+	 * @param  string $cta        send button label.
 	 * @return void               prints and dies form html
 	 */
 	public function get_form( $form_name = null, $form_title = '', $cta = '' ) {
 
-		if ( $form_name === null ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			$this->ajax->error( array(
+				__( "You're not allowed to do that.", 'advanced-cron-manager' ),
+			) );
+		}
+
+		if ( null === $form_name ) {
 			trigger_error( 'Form name cannot be empty' );
 		}
 
@@ -74,7 +90,6 @@ class FormProvider {
 		$form_html = ob_get_clean();
 
 		$this->ajax->response( $form_html );
-
 	}
 
 	/**
@@ -85,7 +100,6 @@ class FormProvider {
 		$this->ajax->verify_nonce( 'acm/schedule/add' );
 
 		$this->get_form( 'schedule/add', __( 'New schedule', 'advanced-cron-manager' ), __( 'Add schedule', 'advanced-cron-manager' ) );
-
 	}
 
 	/**
@@ -93,16 +107,29 @@ class FormProvider {
 	 */
 	public function edit_schedule() {
 
-		$schedule_slug = $_REQUEST['schedule'];
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Need schedule slug for nonce string.
+		$schedule_slug = sanitize_key( isset( $_REQUEST['schedule'] ) ? $_REQUEST['schedule'] : '' );
+
+		if ( empty( $schedule_slug ) ) {
+			$this->ajax->response( false, array(
+				__( 'Invalid schedule slug.', 'advanced-cron-manager' ),
+			) );
+		}
 
 		$this->ajax->verify_nonce( 'acm/schedule/edit/' . $schedule_slug );
 
 		$schedule = $this->schedules_library->get_schedule( $schedule_slug );
 
+		if ( false === $schedule ) {
+			$this->ajax->response( false, array(
+				__( 'Invalid schedule slug.', 'advanced-cron-manager' ),
+			) );
+		}
+
 		$this->view->set_var( 'schedule', $schedule );
 
+		// Translators: schedule slug.
 		$this->get_form( 'schedule/edit', sprintf( __( 'Edit "%s" schedule', 'advanced-cron-manager' ), $schedule->slug ), __( 'Edit schedule', 'advanced-cron-manager' ) );
-
 	}
 
 	/**
@@ -115,8 +142,6 @@ class FormProvider {
 		$this->view->set_var( 'schedules', $this->schedules->get_schedules() );
 		$this->view->set_var( 'single_schedule', $this->schedules->get_single_event_schedule() );
 
-		$this->get_form( 'event/add', __( 'New event', 'advanced-cron-manager' ), __( 'Add event', 'advanced-cron-manager' ) );
-
+		$this->get_form( 'event/add', __( 'New event', 'advanced-cron-manager' ), __( 'Schedule event', 'advanced-cron-manager' ) );
 	}
-
 }

@@ -91,8 +91,6 @@
 	// edit schedule
 	wp.hooks.addAction( 'advanced-cron-manager.schedule.edit', 'bracketspace/acm/schedule-edit', function( $row ) {
 
-		event.preventDefault();
-
 		var $button = $row.find( '.actions .edit-schedule' );
 		var schedule_name = $button.data( 'schedule' );
 
@@ -170,7 +168,7 @@
 
 		$( '#schedules' ).addClass( 'loading' );
 
-	    $.post( ajaxurl, { 'action': 'acm/rerender/schedules' }, function( response ) {
+	    $.post( ajaxurl, { 'action': 'acm/rerender/schedules', 'nonce': advanced_cron_manager.rerender_nonce }, function( response ) {
 	    	$( '#schedules' ).replaceWith( response.data );
 	    	advanced_cron_manager.slidebar.form_process_stop();
 			advanced_cron_manager.slidebar.close();

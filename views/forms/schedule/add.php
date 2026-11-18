@@ -1,7 +1,10 @@
 <?php
 /**
  * Add schedule form
+ *
+ * @package advanced-cron-manager
  */
+
 ?>
 
 <?php $this->get_view( 'forms/header' ); ?>
@@ -17,24 +20,29 @@
 <label><?php esc_html_e( 'Interval', 'advanced-cron-manager' ); ?></label>
 <table>
 	<tr>
-		<td><?php _e( 'Days', 'advanced-cron-manager' ); ?>:</td>
+		<td><?php esc_html_e( 'Days', 'advanced-cron-manager' ); ?>:</td>
 		<td><input type="number" id="schedule-interval" min="0" value="0" class="spinbox days"></td>
 	</tr>
 	<tr>
-		<td><?php _e( 'Hours', 'advanced-cron-manager' ); ?>:</td>
+		<td><?php esc_html_e( 'Hours', 'advanced-cron-manager' ); ?>:</td>
 		<td><input type="number" id="schedule-interval" min="0" max="24" value="0" class="spinbox hours"></td>
 	</tr>
 	<tr>
-		<td><?php _e( 'Minutes', 'advanced-cron-manager' ); ?>:</td>
+		<td><?php esc_html_e( 'Minutes', 'advanced-cron-manager' ); ?>:</td>
 		<td><input type="number" id="schedule-interval" min="0" max="60" value="0" class="spinbox minutes"></td>
 	</tr>
 	<tr>
-		<td><?php _e( 'Seconds', 'advanced-cron-manager' ); ?>:</td>
+		<td><?php esc_html_e( 'Seconds', 'advanced-cron-manager' ); ?>:</td>
 		<td><input type="number" id="schedule-interval" min="0" max="60" value="0" class="spinbox seconds"></td>
 	</tr>
 </table>
 
-<div class="total-seconds"><?php _e( 'Total seconds:', 'advanced-cron-manager' ); ?> <span>0</span></div>
+<div class="total-seconds"><?php esc_html_e( 'Total seconds:', 'advanced-cron-manager' ); ?> <span>0</span></div>
 <input type="hidden" name="interval" class="interval-input" value="0">
+
+<div class="submit-row">
+	<button type="submit" class="button button-primary send-form"><?php echo esc_attr( $this->get_var( 'cta' ) ); ?></button>
+</div>
+<span class="spinner"></span>
 
 <?php $this->get_view( 'forms/footer' ); ?>

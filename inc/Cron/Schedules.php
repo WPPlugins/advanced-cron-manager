@@ -2,34 +2,53 @@
 /**
  * Schedules class
  * Used to handle collection of schedules
+ *
+ * @package advanced-cron-manager
  */
 
 namespace underDEV\AdvancedCronManager\Cron;
 
+/**
+ * Schedules class
+ */
 class Schedules {
 
 	/**
 	 * Registered schedules
+	 *
 	 * @var array
 	 */
 	private $schedules = array();
 
 	/**
 	 * Schedules library
+	 *
 	 * @var object
 	 */
 	private $library = array();
 
+	/**
+	 * Single Event Schedule
+	 *
+	 * @var Element\Schedule
+	 */
+	private $single_event_schedule;
+
+	/**
+	 * Constructor
+	 *
+	 * @param SchedulesLibrary $library SchedulesLibrary object.
+	 */
 	public function __construct( SchedulesLibrary $library ) {
 
 		$this->library = $library;
-
 	}
 
 	/**
 	 * Gets all registered schedules
 	 * Supports lazy loading
-	 * @param  boolean $force if refresh stored schedules
+	 *
+	 * @param  boolean $force if refresh stored schedules.
 	 * @return array          registered schedules
 	 */
 	public function get_schedules( $force = false ) {
@@ -50,18 +69,22 @@ class Schedules {
 					$protected = true;
 				}
 
-				$this->schedules[ $slug ] = new Object\Schedule( $slug, $params['interval'], $params['display'], $protected );
+				$this->schedules[ $slug ] = new Element\Schedule(
+					$slug,
+					isset( $params['interval'] ) ? $params['interval'] : 0,
+					isset( $params['display'] ) ? $params['display'] : $slug,
+					$protected
+				);
 
 			}
-
 		}
 
-		return $this->schedules;
-
+		return apply_filters( 'advanced-cron-manager/schedules', $this->schedules );
 	}
 
 	/**
 	 * Counts the total number of schedules
+	 *
 	 * @return int
 	 */
 	public function count() {
@@ -70,7 +93,8 @@ class Schedules {
 
 	/**
 	 * Gets single schedule object
-	 * @param  string $slug schedule slug name
+	 *
+	 * @param  string $slug schedule slug name.
 	 * @return mixed        schedule object or null
 	 */
 	public function get_schedule( $slug ) {
@@ -78,21 +102,19 @@ class Schedules {
 		$schedules = $this->get_schedules();
 
 		return isset( $schedules[ $slug ] ) ? $schedules[ $slug ] : $this->get_single_event_schedule();
-
 	}
 
 	/**
 	 * Gets single event fake schedule
+	 *
 	 * @return object
 	 */
 	public function get_single_event_schedule() {
 
 		if ( ! isset( $this->single_event_schedule ) ) {
-			$this->single_event_schedule = new Object\Schedule( 'single_event', 1, __( 'Single event', 'advanced-cron-manager' ), true );
+			$this->single_event_schedule = new Element\Schedule( 'single_event', 1, __( 'Single event', 'advanced-cron-manager' ), true );
 		}
 
 		return $this->single_event_schedule;
-
 	}
-
 }

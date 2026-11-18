@@ -5,6 +5,11 @@
 @import 'animations';
 
 /**
+ * Mixins
+ */
+@import 'mixins/mixins';
+
+/**
  * Vendors
  */
 @import 'vendor/include-media';
@@ -16,6 +21,7 @@
 @import 'components/tile';
 @import 'components/toast';
 @import 'components/slidebar';
+@import 'components/preview-modal';
 
 /**
  * Parts
